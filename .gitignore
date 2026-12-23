@@ -1,0 +1,27 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Archivos de entorno
+.env
+
+# Archivos temporales
+*.log
+.DS_Store
+Thumbs.db
+
+# Datos y modelos generados
+data/*
+!data/.gitkeep
+
+# Archivos de configuración local
+.vscode/
