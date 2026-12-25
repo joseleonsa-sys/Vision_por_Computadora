@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Home Vision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>SMART HOME VISION</h1>
+        <p>Sistema inteligente de detección de presencia</p>
+    </header>
+
+    <main>
+
+        <section class="panel-principal">
+            <h2>Panel de control</h2>
+            <p>Bienvenido al sistema de hogar inteligente.</p>
+        </section>
+
+        <section class="tarjeta-clima">
+
+            <div class="encabezado-clima">
+                <div>
+                    <h2>Clima en Tlalpan</h2>
+                    <p>Ciudad de México</p>
+                </div>
+
+                <div class="reloj">
+                    <div id="hora">--:--:--</div>
+                    <div id="fecha">Cargando fecha...</div>
+                </div>
+            </div>
+
+            {% if clima.estado == "correcto" %}
+
+                {% set codigo = clima.codigo_clima %}
+
+                {% if codigo == 0 %}
+                    {% set condicion = "Despejado" %}
+                    {% set icono = "☀️" %}
+                {% elif codigo in [1, 2, 3] %}
+                    {% set condicion = "Parcialmente nublado" %}
+                    {% set icono = "🌤️" %}
+                {% elif codigo in [45, 48] %}
+                    {% set condicion = "Niebla" %}
+                    {% set icono = "🌫️" %}
+                {% elif codigo in [51, 53, 55, 56, 57] %}
+                    {% set condicion = "Llovizna" %}
+                    {% set icono = "🌦️" %}
+                {% elif codigo in [61, 63, 65, 66, 67, 80, 81, 82] %}
+                    {% set condicion = "Lluvia" %}
+                    {% set icono = "🌧️" %}
+                {% elif codigo in [71, 73, 75, 77, 85, 86] %}
+                    {% set condicion = "Nieve" %}
+                    {% set icono = "❄️" %}
+                {% elif codigo in [95, 96, 99] %}
+                    {% set condicion = "Tormenta" %}
+                    {% set icono = "⛈️" %}
+                {% else %}
+                    {% set condicion = "Condición no disponible" %}
+                    {% set icono = "🌡️" %}
+                {% endif %}
+
+                <div class="datos-clima">
+
+                    <div class="temperatura">
+                        <span class="icono-clima">{{ icono }}</span>
+                        <span class="valor-temperatura">
+                            {{ clima.temperatura }} °C
+                        </span>
+                        <p>{{ condicion }}</p>
+                    </div>
+
+                    <div class="detalles-clima">
+
+                        <div class="dato-clima">
+                            <span>Humedad</span>
+                            <strong>{{ clima.humedad }} %</strong>
+                        </div>
+
+                        <div class="dato-clima">
+                            <span>Sensación térmica</span>
+                            <strong>{{ clima.sensacion }} °C</strong>
+                        </div>
+
+                        <div class="dato-clima">
+                            <span>Precipitación</span>
+                            <strong>{{ clima.precipitacion }} mm</strong>
+                        </div>
+
+                        <div class="dato-clima">
+                            <span>Viento</span>
+                            <strong>{{ clima.viento }} km/h</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="actualizacion-clima">
+                    Última actualización meteorológica:
+                    {{ clima.actualizado.replace("T", " ") }}
+                </p>
+
+            {% else %}
+
+                <p class="error-clima">
+                    {{ clima.mensaje }}
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <section class="contenedor-tarjetas">
+
+            <article class="tarjeta">
+                <h2>Detección de presencia</h2>
+                <p>Estado: En espera de análisis</p>
+                <span class="estado">Sistema preparado</span>
+            </article>
+
+            <article class="tarjeta">
+                <h2>Automatización del hogar</h2>
+                <p>Iluminación: Sin actividad</p>
+                <span class="estado">En espera</span>
+            </article>
+
+            <article class="tarjeta">
+                <h2>Estado del sistema</h2>
+                <p>Módulos de visión por computadora.</p>
+                <span class="estado">Disponible</span>
+            </article>
+
+            <article class="tarjeta">
+                <h2>Registro de eventos</h2>
+                <p>El sistema está preparado para iniciar.</p>
+                <span class="estado">Sin eventos</span>
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Smart Home Vision | Proyecto de Visión por Computadora</p>
+    </footer>
+
+    <script>
+        function actualizarReloj() {
+            const ahora = new Date();
+
+            const opcionesHora = {
+                timeZone: "America/Mexico_City",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false
+            };
+
+            const opcionesFecha = {
+                timeZone: "America/Mexico_City",
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            };
+
+            document.getElementById("hora").textContent =
+                new Intl.DateTimeFormat("es-MX", opcionesHora)
+                    .format(ahora);
+
+            document.getElementById("fecha").textContent =
+                new Intl.DateTimeFormat("es-MX", opcionesFecha)
+                    .format(ahora);
+        }
+
+        actualizarReloj();
+        setInterval(actualizarReloj, 1000);
+    </script>
+
+</body>
+</html>
+
