@@ -73,33 +73,33 @@
                 <div class="datos-clima">
 
                     <div class="temperatura">
-                        <span class="icono-clima">{{ icono }}</span>
-                        <span class="valor-temperatura">
+                        <span class="icono-clima" id="icono-clima">{{ icono }}</span>
+                        <span class="valor-temperatura" id="temperatura">
                             {{ clima.temperatura }} °C
                         </span>
-                        <p>{{ condicion }}</p>
+                        <p id="condicion">{{ condicion }}</p>
                     </div>
 
                     <div class="detalles-clima">
 
                         <div class="dato-clima">
                             <span>Humedad</span>
-                            <strong>{{ clima.humedad }} %</strong>
+                            <strong id="humedad">{{ clima.humedad }} %</strong>
                         </div>
 
                         <div class="dato-clima">
                             <span>Sensación térmica</span>
-                            <strong>{{ clima.sensacion }} °C</strong>
+                            <strong id="sensacion">{{ clima.sensacion }} °C</strong>
                         </div>
 
                         <div class="dato-clima">
                             <span>Precipitación</span>
-                            <strong>{{ clima.precipitacion }} mm</strong>
+                            <strong id="precipitacion">{{ clima.precipitacion }} mm</strong>
                         </div>
 
                         <div class="dato-clima">
                             <span>Viento</span>
-                            <strong>{{ clima.viento }} km/h</strong>
+                            <strong id="viento">{{ clima.viento }} km/h</strong>
                         </div>
 
                     </div>
@@ -108,7 +108,9 @@
 
                 <p class="actualizacion-clima">
                     Última actualización meteorológica:
-                    {{ clima.actualizado.replace("T", " ") }}
+                    <span id="actualizado">
+                        {{ clima.actualizado.replace("T", " ") }}
+                    </span>
                 </p>
 
             {% else %}
@@ -185,7 +187,76 @@
         }
 
         actualizarReloj();
+        
         setInterval(actualizarReloj, 1000);
+
+        function obtenerCondicion(codigo) {
+            if (codigo === 0) {
+                return { texto: "Despejado", icono: "☀️" };
+            } else if ([1, 2, 3].includes(codigo)) {
+                return { texto: "Parcialmente nublado", icono: "🌤️" };
+            } else if ([45, 48].includes(codigo)) {
+                return { texto: "Niebla", icono: "🌫️" };
+            } else if ([51, 53, 55, 56, 57].includes(codigo)) {
+                return { texto: "Llovizna", icono: "🌦️" };
+            } else if ([61, 63, 65, 66, 67, 80, 81, 82].includes(codigo)) {
+                return { texto: "Lluvia", icono: "🌧️" };
+            } else if ([71, 73, 75, 77, 85, 86].includes(codigo)) {
+                return { texto: "Nieve", icono: "❄️" };
+            } else if ([95, 96, 99].includes(codigo)) {
+                return { texto: "Tormenta", icono: "⛈️" };
+            }
+
+            return { texto: "Condición no disponible", icono: "🌡️" };
+        }
+
+        async function actualizarClima() {
+            try {
+                const respuesta = await fetch("/api/clima");
+
+                if (!respuesta.ok) {
+                    throw new Error("No se pudo consultar el clima.");
+                }
+
+                const clima = await respuesta.json();
+
+                if (clima.estado !== "correcto") {
+                    throw new Error(clima.mensaje || "Error meteorológico.");
+                }
+
+                const condicion = obtenerCondicion(clima.codigo_clima);
+
+                document.getElementById("icono-clima").textContent =
+                    condicion.icono;
+
+                document.getElementById("temperatura").textContent =
+                    `${clima.temperatura} °C`;
+
+                document.getElementById("condicion").textContent =
+                    condicion.texto;
+
+                document.getElementById("humedad").textContent =
+                    `${clima.humedad} %`;
+
+                document.getElementById("sensacion").textContent =
+                    `${clima.sensacion} °C`;
+
+                document.getElementById("precipitacion").textContent =
+                    `${clima.precipitacion} mm`;
+
+                document.getElementById("viento").textContent =
+                    `${clima.viento} km/h`;
+
+                document.getElementById("actualizado").textContent =
+                    clima.actualizado.replace("T", " ");
+
+            } catch (error) {
+                console.error("Error al actualizar el clima:", error);
+            }
+        }
+
+        // Actualización automática cada 10 minutos.
+        setInterval(actualizarClima, 600000);
     </script>
 
 </body>
